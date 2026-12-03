@@ -70,6 +70,26 @@ If you got the app with `git clone`, **Settings → Updates** keeps it current. 
 - It's fast-forward only (`git pull --ff-only`). If you've edited files or made commits locally, git refuses, nothing changes and Settings shows why.
 - It needs `npm start` (the server restarts itself) and Git on your PATH. The section is hidden on Vercel and with `start:static`.
 
+## Android app (v1.1.0: first APK point)
+
+This commit (tag `v1.1.0`) is the first point where the app runs as an Android APK. It is a **debug build for testing**, not a release.
+
+- The APK wraps the same front-end and runs the same YouTube backend on the phone (nodejs-mobile, Node 18.20.4). The app serves the front-end from `127.0.0.1:8787`, next to `/api/yt`.
+- Verified on a Pixel 8: the app loads, search and track info work, and a YouTube track plays through the stream proxy.
+- Not yet: local music storage on the phone (`songs/` is not copied), downloads, and a release-signed build. The YouTube engine is still `@distube/ytdl-core`; yt-dlp is planned next.
+- Warnings on the device: the nodejs-mobile native library is not 16 KB page-aligned. Cleartext HTTP is allowed for loopback only, for the spike.
+
+Build (needs JDK 21 and Android SDK platform/build-tools 36):
+
+```bash
+cd mobile
+npm install
+./scripts/sync-frontend.sh   # copies the front-end into www/nodejs/public
+./scripts/sync-backend.sh    # copies the YouTube backend into www/nodejs
+npx cap sync android
+cd android && ./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.apk
+```
+
 ## Add songs to the built-in catalog (optional)
 
 The repo ships with **0 included songs** (`songs/` is empty and `tracks.json` has `totalTracks: 0`). If you want to bundle static tracks into a deploy:
@@ -110,6 +130,7 @@ npm run test:yt        # optional live check against YouTube
 | `scripts/dev-server.js` | local server for the app and `/api`; restarts itself after an update |
 | `app-update.js`, `scripts/updater.js` | one-click updates: Settings button (browser), git pull + npm install (server) |
 | `scripts/build-catalog.js` | builds `tracks.json` |
+| `mobile/` | Capacitor + nodejs-mobile Android project (debug APK); `mobile/scripts/` copies the front-end and backend in |
 
 ## Credits
 
