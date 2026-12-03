@@ -14,6 +14,7 @@ const path = require("node:path");
 const PORT = Number(process.env.SPIKE_PORT) || 8787;
 const { createYtHandler } = require("./api/_lib/yt-server.js");
 const { createYtdlAdapter } = require("./api/_lib/ytdl-adapter.js");
+const { createStaticHandler } = require("./static-server.js");
 const allowlist = require("./yt-allowlist.json");
 
 const report = { node: process.version, platform: process.platform, checks: {} };
@@ -72,12 +73,18 @@ async function runChecks(base) {
 }
 
 const handler = createYtHandler({ adapter: createYtdlAdapter() });
+const serveStatic = createStaticHandler(path.join(__dirname, "public"));
 const server = http.createServer((req, res) => {
     if (req.url === "/spike/report") {
         res.writeHead(200, { "Content-Type": "application/json" });
         return res.end(JSON.stringify(report, null, 2));
     }
-    return handler(req, res);
+    if (req.url && req.url.startsWith("/api/yt")) {
+        // Log every app API call so the WebView's search/info/stream activity shows in logcat.
+        log(`api ${req.method} ${req.url.split("&")[0].slice(0, 120)}`);
+        return handler(req, res);
+    }
+    return serveStatic(req, res);
 });
 
 server.listen(PORT, "127.0.0.1", () => {

@@ -1,5 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>SpotTube spike</title></head>
-<body><p>Step 1 spike: Node backend runs in the nodejs/ project. Front-end comes in step 2.</p></body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SpotTube</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #121212; color: #b3b3b3; font: 15px system-ui, sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<p id="status">Starting the on-device server…</p>
+<script>
+  // The app itself is served by the on-device Node server (same origin as /api/yt).
+  // Wait until it answers, then move the WebView onto it.
+  (function () {
+    var BASE = "http://127.0.0.1:8787/";
+    var tries = 0;
+    function check() {
+      tries++;
+      // no-cors: any answer at all means the server is up (we don't need to read it here).
+      fetch(BASE + "api/yt/status", { cache: "no-store", mode: "no-cors" })
+        .then(function () {
+          location.replace(BASE);
+        })
+        .catch(function () {
+          if (tries > 120) {
+            document.getElementById("status").textContent = "The on-device server did not start. Close the app and open it again.";
+            return;
+          }
+          setTimeout(check, 500);
+        });
+    }
+    check();
+  })();
+</script>
+</body>
 </html>

@@ -11,3 +11,4 @@ android/local.properties
 android/app/src/main/assets/public/
 android/app/src/main/assets/nodejs-project/
 android/capacitor-cordova-android-plugins/build/
+www/nodejs/public/

@@ -2,6 +2,9 @@
   "appId": "dev.spottube.spike",
   "appName": "SpotTube Spike",
   "webDir": "www",
+  "server": {
+    "allowNavigation": ["127.0.0.1"]
+  },
   "plugins": {
     "CapacitorNodeJS": {
       "nodeDir": "nodejs"
