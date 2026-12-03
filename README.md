@@ -56,6 +56,15 @@ https://github.com/user-attachments/assets/5d6b5715-bded-4702-95fe-a259cfd60407
   - Avoid the extension named "EditThisCookie": the original was removed from the Chrome Web Store, and the one now using that name is a reported credential-stealing copycat.
 - Only the added video IDs and their titles are saved in the browser. Thumbnails and the fallback player load from Google (`i.ytimg.com`, `youtube-nocookie.com`).
 
+## Play YouTube on the deployed site (yt-dlp extension)
+
+YouTube blocks the Vercel server, so on the deployed site YouTube audio can come from yt-dlp on your own Mac instead:
+
+1. Install the [yt-dlp Chrome extension](https://github.com/fp101fs/yt-dlp-chrome-extension) (Load unpacked) and finish its one-time setup tab.
+2. Reload the site and press play. The extension asks yt-dlp for the audio stream, which plays straight from YouTube on your own IP. Crossfade, mixes and the visualizer keep working.
+
+It runs on `slopifi.vercel.app`, `localhost` and `127.0.0.1`. Search, radio and the **Video** view still use `/api/yt`.
+
 ## Auto-downloads
 
 - When a YouTube song starts playing (`npm start` only), it and the next song in Up Next are saved to `downloads/` as regular files: `Artist - Title [videoId].m4a`, tagged with artist and title when `ffmpeg` is installed. Files that already exist (matched by video ID) are skipped.
