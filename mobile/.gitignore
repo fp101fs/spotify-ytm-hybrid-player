@@ -1,0 +1,13 @@
+node_modules/
+www/nodejs/api/
+www/nodejs/youtube.js
+www/nodejs/yt-allowlist.json
+www/nodejs/node_modules/
+www/nodejs/package-lock.json
+android/app/build/
+android/.gradle/
+android/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/nodejs-project/
+android/capacitor-cordova-android-plugins/build/

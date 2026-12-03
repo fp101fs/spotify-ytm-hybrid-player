@@ -1,0 +1,10 @@
+{
+  "appId": "dev.spottube.spike",
+  "appName": "SpotTube Spike",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorNodeJS": {
+      "nodeDir": "nodejs"
+    }
+  }
+}

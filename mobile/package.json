@@ -1,0 +1,15 @@
+{
+  "name": "spotify-ytm-mobile-spike",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Step 1 feasibility spike: Capacitor + nodejs-mobile running the Node backend on Android",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "capacitor-nodejs": "https://github.com/hampoelz/capacitor-nodejs/releases/download/v1.0.0-beta.10/capacitor-nodejs.tgz"
+  }
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SpotTube Spike</string>
+    <string name="title_activity_main">SpotTube Spike</string>
+    <string name="package_name">dev.spottube.spike</string>
+    <string name="custom_url_scheme">dev.spottube.spike</string>
+</resources>

@@ -1,0 +1,7 @@
+{
+  "name": "spotify-ytm-nodejs-backend",
+  "version": "0.0.1",
+  "private": true,
+  "main": "index.js",
+  "dependencies": { "@distube/ytdl-core": "5.2.1" }
+}
