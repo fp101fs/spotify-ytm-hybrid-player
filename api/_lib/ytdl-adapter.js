@@ -6,7 +6,7 @@
  *   getInfo(id, { signal, cookie })  → { id, title, channel, duration, thumbnails, formats, captions, expiresAt, raw }
  *   openStream(info, format, opts)   → Node Readable of bytes opts.start..opts.end (inclusive)
  *   getCaptions(info, lang)          → WebVTT text
- *   search(query, { limit })         → YouTube Music songs [{ id, title, artist, duration, thumbnail }]
+ *   search(query, { limit, country }) → YouTube Music songs (country: two-letter region, e.g. TH) [{ id, title, artist, duration, thumbnail }]
  *   suggest(query)                   → autocomplete strings
  *   radio(id, { limit })             → the song's YouTube Music radio, same shape as search
  *
@@ -82,18 +82,21 @@ function summarizeSongs(list) {
 }
 
 function createYtdlAdapter(options = {}) {
-    // One instance per network identity: the anonymous one, plus one per signed-in cookie (few, so a small cap).
-    const instances = new Map(); // cookie header ("" = signed out) → Ytdl
-    async function ytdl(cookie = "") {
+    // One instance per network identity: the anonymous one, plus one per signed-in cookie or search country
+    // (few, so a small cap).
+    const instances = new Map(); // cookie header ("" = signed out), plus "\0" + country for searches → Ytdl
+    async function ytdl(cookie = "", country = "") {
         const lib = await loadLibrary();
-        let instance = instances.get(cookie);
+        const key = country ? `${cookie}\0${country}` : cookie;
+        let instance = instances.get(key);
         if (!instance) {
             const opts = { timeoutMs: options.timeoutMs || 20000 };
             if (cookie) opts.cookie = cookie;
+            if (country) opts.country = country;
             instance = new lib.Ytdl(opts);
-            instances.set(cookie, instance);
+            instances.set(key, instance);
             if (instances.size > 5) {
-                const oldest = [...instances.keys()].find((k) => k !== "" && k !== cookie);
+                const oldest = [...instances.keys()].find((k) => k !== "" && k !== key);
                 if (oldest !== undefined) instances.delete(oldest);
             }
         }
@@ -137,8 +140,8 @@ function createYtdlAdapter(options = {}) {
         },
 
         /** YouTube Music songs for `query` → [{ id, title, artist, duration, thumbnail }]. */
-        async search(query, { signal, limit = 12 } = {}) {
-            const { lib, instance: y } = await ytdl();
+        async search(query, { signal, limit = 12, country } = {}) {
+            const { lib, instance: y } = await ytdl("", country);
             const type = lib.SearchType ? lib.SearchType.Song : "song";
             const list = await y.search(query, { type, limit, signal });
             return summarizeSongs(list);
@@ -149,8 +152,8 @@ function createYtdlAdapter(options = {}) {
          * From some server IPs (Vercel) YouTube Music answers with a generic radio unrelated to the song; when none
          * of it shares the song's artist, the mix is built from the artist's songs plus related "- Topic" songs.
          */
-        async radio(id, { signal, limit = 50, force } = {}) {
-            const { lib, instance: y } = await ytdl();
+        async radio(id, { signal, limit = 50, force, country } = {}) {
+            const { lib, instance: y } = await ytdl("", country);
             const [song, music] = await Promise.all([
                 y.getSong(id, { signal }).catch(() => null),
                 y.getRelated(id, { music: true, signal }).then(summarizeSongs).catch(() => []),
@@ -184,8 +187,8 @@ function createYtdlAdapter(options = {}) {
         },
 
         /** YouTube Music autocomplete completions for `query`. */
-        async suggest(query, { signal } = {}) {
-            const { instance: y } = await ytdl();
+        async suggest(query, { signal, country } = {}) {
+            const { instance: y } = await ytdl("", country);
             return (await y.getSuggestions(query, { music: true, signal })).slice(0, 8);
         },
 

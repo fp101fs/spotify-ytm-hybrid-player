@@ -279,6 +279,16 @@ function sameOrigin(req) {
     }
 }
 
+/**
+ * The listener's two-letter country for YouTube Music results: `?gl=` if given, else Vercel's geo header
+ * (x-vercel-ip-country, from the visitor's IP), else none (YouTube's default, US).
+ */
+function listenerCountry(req, url) {
+    const raw = url.searchParams.get("gl") || (req.headers && req.headers["x-vercel-ip-country"]) || "";
+    const code = String(raw).trim().toUpperCase();
+    return /^[A-Z]{2}$/.test(code) ? code : "";
+}
+
 function routeOf(url) {
     const m = /\/api\/yt\/([a-z]+)\/?$/i.exec(url.pathname);
     return (m ? m[1] : url.searchParams.get("action") || "").toLowerCase();
@@ -294,15 +304,18 @@ function createYtHandler(options = {}) {
     const discoveryCache = new Map(); // `${kind}|${query}` → { promise, expiresAt }
     const downloads = options.downloads || null;
 
-    /** Search/suggest answers, cached for a few minutes per query (typing repeats them a lot). */
-    function discover(kind, rawQuery) {
+    /**
+     * Search/suggest/radio answers, cached for a few minutes per query and country (typing repeats them a lot).
+     * `country` makes YouTube Music answer for the listener's region, so songs blocked there mostly drop out.
+     */
+    function discover(kind, rawQuery, country) {
         const query = String(rawQuery || "").replace(/\s+/g, " ").trim().slice(0, 150);
         if (!query) return Promise.resolve([]);
         if (!adapter || typeof adapter[kind] !== "function") return Promise.resolve([]);
-        const key = `${kind}|${kind === "radio" ? query : query.toLowerCase()}`; // video IDs are case-sensitive
+        const key = `${kind}|${country || ""}|${kind === "radio" ? query : query.toLowerCase()}`; // video IDs are case-sensitive
         const hit = discoveryCache.get(key);
         if (hit && hit.expiresAt > now()) return hit.promise;
-        const promise = Promise.resolve(adapter[kind](query));
+        const promise = Promise.resolve(country ? adapter[kind](query, { country }) : adapter[kind](query));
         const slot = { promise, expiresAt: now() + 5 * 60000 };
         discoveryCache.set(key, slot);
         promise.catch(() => {
@@ -593,11 +606,11 @@ function createYtHandler(options = {}) {
             else if (route === "stream") await handleStream(req, url, res);
             else if (route === "downloads") sendJson(res, 200, downloads ? await downloads.status() : { available: false });
             else if (route === "captions") await handleCaptions(req, url, res);
-            else if (route === "search") sendJson(res, 200, { results: await discover("search", url.searchParams.get("q")) });
-            else if (route === "suggest") sendJson(res, 200, { suggestions: await discover("suggest", url.searchParams.get("q")) });
+            else if (route === "search") sendJson(res, 200, { results: await discover("search", url.searchParams.get("q"), listenerCountry(req, url)) });
+            else if (route === "suggest") sendJson(res, 200, { suggestions: await discover("suggest", url.searchParams.get("q"), listenerCountry(req, url)) });
             else if (route === "radio") {
                 const { id } = requireId(url.searchParams.get("id"));
-                sendJson(res, 200, { id, results: await discover("radio", id) });
+                sendJson(res, 200, { id, results: await discover("radio", id, listenerCountry(req, url)) });
             }
             else sendJson(res, 404, { error: { code: "NO_ROUTE", message: "Unknown /api/yt route." } });
         } catch (err) {

@@ -762,6 +762,40 @@ test("handler: /api/yt/search and /api/yt/suggest (cached per query)", async () 
     });
 });
 
+test("handler: search/suggest/radio use the listener's country (Vercel geo header or ?gl=), cached per country", async () => {
+    const adapter = fakeAdapter();
+    const calls = [];
+    adapter.search = async (q, opts) => {
+        calls.push(["search", q, opts && opts.country]);
+        return [];
+    };
+    adapter.suggest = async (q, opts) => {
+        calls.push(["suggest", q, opts && opts.country]);
+        return [];
+    };
+    adapter.radio = async (id, opts) => {
+        calls.push(["radio", id, opts && opts.country]);
+        return [];
+    };
+    const handler = Server.createYtHandler({ adapter, allowlist: ALLOWLIST, log: null });
+    await withServer(handler, async (base) => {
+        const th = { headers: { "x-vercel-ip-country": "TH" } };
+        await fetch(`${base}/api/yt/search?q=dr%20love`, th);
+        await fetch(`${base}/api/yt/search?q=dr%20love`); // no header: separate cache entry, no country
+        await fetch(`${base}/api/yt/search?q=dr%20love&gl=de`); // ?gl= wins, upper-cased
+        await fetch(`${base}/api/yt/search?q=dr%20love&gl=nope`); // invalid → none (cached from the 2nd call)
+        await fetch(`${base}/api/yt/suggest?q=kiss`, th);
+        await fetch(`${base}/api/yt/radio?id=${ID}`, th);
+    });
+    assert.deepStrictEqual(calls, [
+        ["search", "dr love", "TH"],
+        ["search", "dr love", undefined],
+        ["search", "dr love", "DE"],
+        ["suggest", "kiss", "TH"],
+        ["radio", ID, "TH"],
+    ]);
+});
+
 test("handler: /api/yt/radio returns the song's YouTube Music radio, cached per (case-sensitive) ID", async () => {
     const adapter = fakeAdapter();
     const calls = [];
