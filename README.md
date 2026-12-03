@@ -6,6 +6,16 @@ A static-first music player that mixes Spotify's 3-pane layout, Daily Mixes and 
 
 > The repository is private, so the Deploy button works for accounts that can read it. Vercel will ask you to connect GitHub and will create a copy of the repo in your account.
 
+<p align="center">
+  <video src="docs/spot.mp4" controls muted loop width="720"></video>
+</p>
+
+[Watch the demo (MP4)](docs/spot.mp4)
+
+<p align="center">
+  <img src="docs/screenshot.png" alt="SpotTube Android app: Home with Supermix and the playing track" width="300">
+</p>
+
 ## Features
 
 - **3-pane shell**: library sidebar, main view with search, Back/Forward history and mood chips, and a collapsible Up Next / Radio Mix / Track Info drawer.
