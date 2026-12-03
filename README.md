@@ -11,6 +11,7 @@ A static-first music player that mixes Spotify's 3-pane layout, Daily Mixes and 
 </p>
 
 [Watch the demo (MP4)](docs/spot.mp4)
+
 https://github.com/user-attachments/assets/5d6b5715-bded-4702-95fe-a259cfd60407
 
 <p align="center">
