@@ -1,6 +1,6 @@
 {
   "name": "spotify-ytm-hybrid-player",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Static-first Spotify + YouTube Music hybrid web player with smart mixes, dynamic mood tuning, and local audio support",
   "private": true,
   "scripts": {
