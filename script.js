@@ -6943,12 +6943,6 @@ function bindAudioDeckListeners(deckEl) {
     deckEl.addEventListener("error", () => {
         const track = songs[currentTrackIndex];
         if (deckEl !== currentSong || !isYouTubeTrack(track)) return;
-        if (String(deckEl.src || "").includes("googlevideo.com")) {
-            // Extension stream URL failed (usually expired after a few hours): forget it so the next play asks again.
-            for (const t of [track, ...songs.filter((s) => s.id === track.id)]) t.audioUrl = "";
-            showLibraryToast(`“${track.title}” stopped loading from YouTube. Press play to try again.`, { error: true });
-            return;
-        }
         if (!String(deckEl.src || "").includes("api/yt/stream")) return;
         handleYouTubePlaybackError(track);
     });
@@ -7044,9 +7038,6 @@ async function main() {
 
     if (pe) {
         const { deckA, deckB } = pe.getDecks();
-        // Extension streams come straight from googlevideo.com; CORS mode keeps Web Audio (crossfade, visualizer) working.
-        const YT = getYouTubeModule();
-        if (YT && YT.hasPlaybackExtension()) deckA.crossOrigin = deckB.crossOrigin = "anonymous";
         bindAudioDeckListeners(deckA);
         bindAudioDeckListeners(deckB);
     } else {
@@ -8708,18 +8699,6 @@ function upsertFolderSource(source) {
 async function resolveTrackAudioUrl(track, options = {}) {
     if (!track) return null;
     if (track.audioUrl) return track.audioUrl;
-    const YT = getYouTubeModule();
-    if (YT && YT.isYouTubeTrack(track) && YT.hasPlaybackExtension()) {
-        const result = await YT.resolveViaExtension(track.youtubeId);
-        const catalogTrack = songs.find((t) => t.id === track.id);
-        if (result.url) {
-            track.audioUrl = result.url;
-            if (catalogTrack && catalogTrack !== track) catalogTrack.audioUrl = result.url;
-            return result.url;
-        }
-        track.unavailableReason = result.error;
-        return null;
-    }
     if (track.storageMode !== "linked") return null;
     const store = getStorage();
     if (!store || typeof store.resolveLinkedTrackUrl !== "function") return null;
@@ -8741,12 +8720,6 @@ async function resolveTrackAudioUrl(track, options = {}) {
 
 function handleUnavailableTrack(track) {
     if (!track) return;
-    if (isYouTubeTrack(track)) {
-        const message = `Couldn't play “${track.title}” from YouTube: ${track.unavailableReason || "unknown error"}`;
-        showLibraryToast(message, { error: true });
-        announceImport(message);
-        return;
-    }
     const source = folderSources.find((src) => src.id === track.sourceId);
     const name = source ? source.name : "its folder";
     const reason = track.unavailableReason;

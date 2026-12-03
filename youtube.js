@@ -109,33 +109,6 @@
         return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : fallback;
     }
 
-    /** True when the SpotTube Playback Helper extension (extension/) is installed on this page. */
-    function hasPlaybackExtension() {
-        return typeof document !== "undefined" && Boolean(document.documentElement) &&
-            document.documentElement.dataset.spottubeExt === "1";
-    }
-
-    /** Asks the extension for a direct audio stream URL → Promise<{ url } | { error }>. */
-    function resolveViaExtension(id, timeoutMs = 20000) {
-        return new Promise((resolve) => {
-            const reqId = `${id}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-            const done = (result) => {
-                window.removeEventListener("message", onMessage);
-                clearTimeout(timer);
-                resolve(result);
-            };
-            const onMessage = (event) => {
-                const msg = event.data;
-                if (event.source === window && msg && msg.type === "spottube-ext:resolved" && msg.reqId === reqId) {
-                    done(msg.url ? { url: msg.url } : { error: msg.error || "The extension couldn't get this video." });
-                }
-            };
-            const timer = setTimeout(() => done({ error: "The extension didn't answer in time." }), timeoutMs);
-            window.addEventListener("message", onMessage);
-            window.postMessage({ type: "spottube-ext:resolve", id, reqId }, location.origin);
-        });
-    }
-
     function streamUrl(id, kind = "audio") {
         return `${API_BASE}/stream?id=${encodeURIComponent(id)}&kind=${kind === "video" ? "video" : "audio"}`;
     }
@@ -182,8 +155,7 @@
             year: Number.isFinite(Number(entry.year)) ? Number(entry.year) : null,
             duration,
             durationFormatted: formatDuration(duration),
-            // With the browser helper (extension/), audio is resolved at play time from the user's own browser.
-            audioUrl: hasPlaybackExtension() ? "" : streamUrl(id, "audio"),
+            audioUrl: streamUrl(id, "audio"),
             videoUrl: streamUrl(id, "video"),
             coverUrl: thumbnailUrl(id),
             genre: cleanText(entry.genre) || "Instrumental",
@@ -262,8 +234,6 @@
         buildYouTubeTrack,
         isYouTubeTrack,
         streamUrl,
-        hasPlaybackExtension,
-        resolveViaExtension,
         thumbnailUrl,
         describeYtError,
         computeVideoSync,

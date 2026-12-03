@@ -56,15 +56,6 @@ https://github.com/user-attachments/assets/5d6b5715-bded-4702-95fe-a259cfd60407
   - Avoid the extension named "EditThisCookie": the original was removed from the Chrome Web Store, and the one now using that name is a reported credential-stealing copycat.
 - Only the added video IDs and their titles are saved in the browser. Thumbnails and the fallback player load from Google (`i.ytimg.com`, `youtube-nocookie.com`).
 
-## Browser playback helper (Chrome extension)
-
-YouTube blocks the Vercel server, so on the deployed site YouTube audio can come from your own browser instead:
-
-1. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `extension/` folder.
-2. Reload the site. YouTube songs now play directly from YouTube, from your own IP address, and crossfade, mixes and the visualizer keep working.
-
-The extension asks YouTube for the audio stream (no cookies sent) and adds the CORS header the page needs. It only runs on `slopifi.vercel.app`, `localhost` and `127.0.0.1`. Search, radio and the **Video** view still use `/api/yt`.
-
 ## Auto-downloads
 
 - When a YouTube song starts playing (`npm start` only), it and the next song in Up Next are saved to `downloads/` as regular files: `Artist - Title [videoId].m4a`, tagged with artist and title when `ffmpeg` is installed. Files that already exist (matched by video ID) are skipped.
