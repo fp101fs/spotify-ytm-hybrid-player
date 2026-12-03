@@ -6,6 +6,16 @@ A static-first music player that mixes Spotify's 3-pane layout, Daily Mixes and 
 
 > The repository is private, so the Deploy button works for accounts that can read it. Vercel will ask you to connect GitHub and will create a copy of the repo in your account.
 
+<p align="center">
+  <video src="docs/spot.mp4" controls muted loop width="720"></video>
+</p>
+
+[Watch the demo (MP4)](docs/spot.mp4)
+
+<p align="center">
+  <img src="docs/screenshot.png" alt="SpotTube Android app: Home with Supermix and the playing track" width="300">
+</p>
+
 ## Features
 
 - **3-pane shell**: library sidebar, main view with search, Back/Forward history and mood chips, and a collapsible Up Next / Radio Mix / Track Info drawer.
@@ -70,14 +80,18 @@ If you got the app with `git clone`, **Settings → Updates** keeps it current. 
 - It's fast-forward only (`git pull --ff-only`). If you've edited files or made commits locally, git refuses, nothing changes and Settings shows why.
 - It needs `npm start` (the server restarts itself) and Git on your PATH. The section is hidden on Vercel and with `start:static`.
 
-## Android app (v1.1.0: first APK point)
+## Android app (v1.1.2)
 
-This commit (tag `v1.1.0`) is the first point where the app runs as an Android APK. It is a **debug build for testing**, not a release.
+The Android APK is a **debug build for testing**, not a release. Download `spotify-ytm-v1.1.2-debug.apk` from the [v1.1.2 release](https://github.com/fp101fs/spotify-ytm-hybrid-player/releases/tag/v1.1.2) and install it on the phone.
+
+- **v1.1.2:** fixes the Android "16 KB page size" compatibility notice on launch. All native libraries are 16 KB aligned, which Google Play requires. The APK now ships only `arm64-v8a` and `x86_64`, so 32-bit phones are no longer supported. `versionCode` 3.
+- **v1.1.1:** fixes the Settings dialog. After pressing DONE, the screen stayed untappable (playback kept running). Closing a dialog now releases the page properly.
+- **v1.1.0** (tag `v1.1.0`) was the first point where the app runs as an Android APK.
 
 - The APK wraps the same front-end and runs the same YouTube backend on the phone (nodejs-mobile, Node 18.20.4). The app serves the front-end from `127.0.0.1:8787`, next to `/api/yt`.
 - Verified on a Pixel 8: the app loads, search and track info work, and a YouTube track plays through the stream proxy.
 - Not yet: local music storage on the phone (`songs/` is not copied), downloads, and a release-signed build. The YouTube engine is still `@distube/ytdl-core`; yt-dlp is planned next.
-- Warnings on the device: the nodejs-mobile native library is not 16 KB page-aligned. Cleartext HTTP is allowed for loopback only, for the spike.
+- Cleartext HTTP is allowed for loopback only, for the spike.
 
 Build (needs JDK 21 and Android SDK platform/build-tools 36):
 

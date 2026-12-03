@@ -24,6 +24,17 @@ allprojects {
     }
 }
 
+// Google Play and Android 15+ on 16 KB page-size devices need every native library aligned to 16 KB.
+// capacitor-nodejs builds libnative-lib.so from source with CMake, so pass the linker flag to it here
+// (its CMakeLists is in node_modules and is replaced on npm install).
+subprojects {
+    if (project.name == 'capacitor-nodejs') {
+        afterEvaluate { p ->
+            p.android.defaultConfig.externalNativeBuild.cmake.arguments "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384"
+        }
+    }
+}
+
 task clean(type: Delete) {
     delete rootProject.buildDir
 }
