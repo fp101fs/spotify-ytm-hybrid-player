@@ -70,9 +70,12 @@ If you got the app with `git clone`, **Settings → Updates** keeps it current. 
 - It's fast-forward only (`git pull --ff-only`). If you've edited files or made commits locally, git refuses, nothing changes and Settings shows why.
 - It needs `npm start` (the server restarts itself) and Git on your PATH. The section is hidden on Vercel and with `start:static`.
 
-## Android app (v1.1.0: first APK point)
+## Android app (v1.1.1)
 
-This commit (tag `v1.1.0`) is the first point where the app runs as an Android APK. It is a **debug build for testing**, not a release.
+The Android APK is a **debug build for testing**, not a release. Download `spotify-ytm-v1.1.1-debug.apk` from the [v1.1.1 release](https://github.com/fp101fs/spotify-ytm-hybrid-player/releases/tag/v1.1.1) and install it on the phone.
+
+- **v1.1.1:** fixes the Settings dialog. After pressing DONE, the screen stayed untappable (playback kept running). Closing a dialog now releases the page properly. `versionCode` 2.
+- **v1.1.0** (tag `v1.1.0`) was the first point where the app runs as an Android APK.
 
 - The APK wraps the same front-end and runs the same YouTube backend on the phone (nodejs-mobile, Node 18.20.4). The app serves the front-end from `127.0.0.1:8787`, next to `/api/yt`.
 - Verified on a Pixel 8: the app loads, search and track info work, and a YouTube track plays through the stream proxy.

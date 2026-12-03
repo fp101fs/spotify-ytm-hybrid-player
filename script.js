@@ -7195,12 +7195,17 @@ function setDialogOpen(dialogEl, open) {
         }
         if (!shownModally) dialogEl.setAttribute("open", "");
     } else {
-        if (typeof dialogEl.removeAttribute === "function") dialogEl.removeAttribute("open");
+        // Close first: dialog.close() is a no-op once the open attribute is gone, and a modal
+        // dialog that is never closed stays in the top layer and makes the rest of the page inert
+        // (taps do nothing while timers and playback keep running). Remove the attribute afterwards
+        // as a fallback for engines without showModal/close.
         if (typeof dialogEl.close === "function") {
             try {
                 dialogEl.close();
             } catch (_) {}
         }
+        if (typeof dialogEl.removeAttribute === "function") dialogEl.removeAttribute("open");
+        dialogEl.hidden = true;
     }
 }
 
