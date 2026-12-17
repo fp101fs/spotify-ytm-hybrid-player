@@ -3208,6 +3208,8 @@ function openDetailView(spec = {}, options = {}) {
 
     runMainViewTransition(() => {
         setHomeSectionsHidden(true);
+        const centerMain = document.getElementById("center-main");
+        if (centerMain && centerMain.classList) centerMain.classList.remove("is-searching");
         if (searchView) searchView.hidden = true;
         if (detailView) {
             detailView.hidden = false;
@@ -3262,6 +3264,8 @@ function closeDetailView(options = {}) {
             searchView.setAttribute("aria-hidden", "true");
             searchView.setAttribute("inert", "inert");
         }
+        const centerMain = document.getElementById("center-main");
+        if (centerMain && centerMain.classList) centerMain.classList.remove("is-searching");
         setHomeSectionsHidden(false);
     }, options.skipFocus ? null : "catalog-section-title");
 
@@ -4452,6 +4456,11 @@ function openSearchView(queryInput, options = {}) {
 
     const updateDom = () => {
         setHomeSectionsHidden(true);
+        const centerMain = document.getElementById("center-main");
+        if (centerMain) {
+            if (centerMain.classList) centerMain.classList.add("is-searching");
+            if (typeof centerMain.scrollTop === "number") centerMain.scrollTop = 0;
+        }
         if (detailView) {
             detailView.hidden = true;
             detailView.setAttribute("aria-hidden", "true");
@@ -4509,6 +4518,8 @@ function closeSearchView(options = {}) {
             searchView.setAttribute("aria-hidden", "true");
             searchView.setAttribute("inert", "inert");
         }
+        const centerMain = document.getElementById("center-main");
+        if (centerMain && centerMain.classList) centerMain.classList.remove("is-searching");
         if (detailView) {
             detailView.hidden = true;
             detailView.setAttribute("aria-hidden", "true");
@@ -8716,6 +8727,12 @@ async function resolveTrackAudioUrl(track, options = {}) {
             track.audioUrl = result.url;
             if (catalogTrack && catalogTrack !== track) catalogTrack.audioUrl = result.url;
             return result.url;
+        }
+        if (ytApiState.status !== "missing" && typeof YT.streamUrl === "function") {
+            const fallbackUrl = YT.streamUrl(track.youtubeId, "audio");
+            track.audioUrl = fallbackUrl;
+            if (catalogTrack && catalogTrack !== track) catalogTrack.audioUrl = fallbackUrl;
+            return fallbackUrl;
         }
         track.unavailableReason = result.error;
         return null;

@@ -1960,14 +1960,31 @@ input {
 }
 
 /* ==================== INSTANT OMNI-SEARCH VIEW (ITEM 9) ==================== */
+/* Keep search results directly below the sticky top search bar */
+.center-main.is-searching .mood-chips-bar,
+.center-main:has(#search-view:not([hidden])) .mood-chips-bar,
+.center-main.is-searching .yt-video-panel,
+.center-main:has(#search-view:not([hidden])) .yt-video-panel {
+    display: none;
+}
+
+.center-main.is-searching .main,
+.center-main:has(#search-view:not([hidden])) .main {
+    padding-block-start: 10px;
+}
+
 .search-view {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 14px;
     padding-block-end: 18px;
 }
 
 .search-view[hidden] {
+    display: none;
+}
+
+.search-view .search-hero-banner {
     display: none;
 }
 
