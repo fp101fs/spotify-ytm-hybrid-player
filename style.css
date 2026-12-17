@@ -752,6 +752,81 @@ input {
     flex: 1 1 auto;
 }
 
+/* Home Section Pills */
+.home-section-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-block-end: 2px;
+}
+
+.home-section-pills::-webkit-scrollbar {
+    display: none;
+}
+
+.home-section-pills[hidden] {
+    display: none;
+}
+
+.home-section-pill {
+    border: 1px solid var(--border-subtle);
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.home-section-pill:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.home-section-pill.active {
+    background-color: var(--text-primary);
+    color: #000;
+    border-color: var(--text-primary);
+}
+
+/* Show only the selected Home pill section */
+#main-content[data-active-section="youtube"] #hero-mix-banner,
+#main-content[data-active-section="youtube"] #home-shelves {
+    display: none;
+}
+
+#main-content[data-active-section="mixes"] #catalog-section,
+#main-content[data-active-section="mixes"] #home-add-music-card,
+#main-content[data-active-section="mixes"] #shelf-jump-back-in,
+#main-content[data-active-section="mixes"] #shelf-on-repeat,
+#main-content[data-active-section="mixes"] #shelf-rediscover {
+    display: none;
+}
+
+#main-content[data-active-section="jump-back-in"] #catalog-section,
+#main-content[data-active-section="jump-back-in"] #home-add-music-card,
+#main-content[data-active-section="jump-back-in"] #hero-mix-banner,
+#main-content[data-active-section="jump-back-in"] #shelf-smart-mixes,
+#main-content[data-active-section="jump-back-in"] #shelf-on-repeat,
+#main-content[data-active-section="jump-back-in"] #shelf-rediscover {
+    display: none;
+}
+
+#main-content[data-active-section="on-repeat"] #catalog-section,
+#main-content[data-active-section="on-repeat"] #home-add-music-card,
+#main-content[data-active-section="on-repeat"] #hero-mix-banner,
+#main-content[data-active-section="on-repeat"] #shelf-smart-mixes,
+#main-content[data-active-section="on-repeat"] #shelf-jump-back-in,
+#main-content[data-active-section="on-repeat"] #shelf-rediscover {
+    display: none;
+}
+
 /* Hybrid Hero Banner */
 .hero-mix-banner {
     display: flex;
@@ -1964,7 +2039,11 @@ input {
 .center-main.is-searching .mood-chips-bar,
 .center-main:has(#search-view:not([hidden])) .mood-chips-bar,
 .center-main.is-searching .yt-video-panel,
-.center-main:has(#search-view:not([hidden])) .yt-video-panel {
+.center-main:has(#search-view:not([hidden])) .yt-video-panel,
+.center-main.is-searching #home-section-pills,
+.center-main:has(#search-view:not([hidden])) #home-section-pills,
+.center-main.is-searching #home-shelves,
+.center-main:has(#search-view:not([hidden])) #home-shelves {
     display: none;
 }
 

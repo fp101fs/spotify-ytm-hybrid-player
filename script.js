@@ -154,9 +154,28 @@ function hydrateFromStorage() {
 }
 
 // Simple Navigation History Stack for Top Navbar Back/Forward Buttons
-const navHistory = [{ view: "home", detail: null, mood: "All", query: "", title: "Spotify Playlists" }];
+const navHistory = [{ view: "home", detail: null, mood: "All", query: "", title: "YouTube Music" }];
 let navHistoryIndex = 0;
 let isRestoringHistory = false;
+let activeHomeSection = "youtube";
+
+function setActiveHomeSection(sectionId) {
+    const valid = ["youtube", "mixes", "jump-back-in", "on-repeat"];
+    activeHomeSection = valid.includes(sectionId) ? sectionId : "youtube";
+    const mainContent = document.getElementById("main-content");
+    if (mainContent && mainContent.dataset) {
+        mainContent.dataset.activeSection = activeHomeSection;
+    }
+    document.querySelectorAll("#home-section-pills .home-section-pill").forEach((pill) => {
+        const isSelected = pill.dataset.homeSection === activeHomeSection;
+        pill.classList.toggle("active", isSelected);
+        pill.setAttribute("aria-selected", String(isSelected));
+    });
+    if (activeHomeSection !== "youtube" && songs.length > 0 && typeof renderHomeShelves === "function") {
+        renderHomeShelves();
+    }
+    return activeHomeSection;
+}
 
 function secondsToMinutesSeconds(seconds) {
     if (isNaN(seconds) || seconds < 0) {
@@ -708,7 +727,7 @@ function renderCatalogGrid() {
         } else if (activeMoodFilter !== "All") {
             sectionTitle.textContent = `${activeMoodFilter} Mix`;
         } else {
-            sectionTitle.textContent = "Spotify Playlists";
+            sectionTitle.textContent = "YouTube Music";
         }
     }
 
@@ -1798,7 +1817,7 @@ function runMainViewTransition(updateFn, focusTargetId) {
 function setHomeSectionsHidden(isHidden) {
     homeSectionsHidden = Boolean(isHidden);
     if (typeof updateHomeAddMusicCard === "function") updateHomeAddMusicCard();
-    for (const id of ["hero-mix-banner", "home-shelves", "catalog-section"]) {
+    for (const id of ["home-section-pills", "hero-mix-banner", "home-shelves", "catalog-section"]) {
         const el = document.getElementById(id);
         if (el) {
             el.hidden = Boolean(isHidden);
@@ -5941,7 +5960,7 @@ function renderHomeShelves(options = {}) {
         return null;
     }
     if (homeShelvesContainer) {
-        homeShelvesContainer.hidden = false;
+        homeShelvesContainer.hidden = homeSectionsHidden;
     }
     const data = options.data || buildHomeShelvesData(options);
     const qm = getQueueManager();
@@ -6422,6 +6441,14 @@ function initShellControls() {
             setMoodFilter(chip.dataset.mood || "All");
         });
     });
+
+    // 1b. Home Section Pills (YouTube Music, Mixes, Jump Back In, On Repeat)
+    document.querySelectorAll("#home-section-pills .home-section-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+            setActiveHomeSection(pill.dataset.homeSection || "youtube");
+        });
+    });
+    setActiveHomeSection(activeHomeSection);
 
     // 2. Top Search Input & Clear Button (Instant Omni-Search)
     const searchInput = document.getElementById("search-input");

@@ -290,7 +290,24 @@
                 </section>
 
                 <!-- Main View Content -->
-                <div class="main" id="main-content">
+                <div class="main" id="main-content" data-active-section="youtube">
+                    <!-- Home Section Pills -->
+                    <nav class="home-section-pills" id="home-section-pills" role="tablist" aria-label="Home Sections">
+                        <button type="button" class="home-section-pill active" data-home-section="youtube" role="tab" aria-selected="true">YouTube Music</button>
+                        <button type="button" class="home-section-pill" data-home-section="mixes" role="tab" aria-selected="false">Mixes</button>
+                        <button type="button" class="home-section-pill" data-home-section="jump-back-in" role="tab" aria-selected="false">Jump Back In</button>
+                        <button type="button" class="home-section-pill" data-home-section="on-repeat" role="tab" aria-selected="false">On Repeat</button>
+                    </nav>
+
+                    <!-- Primary YouTube Music / Catalog Section -->
+                    <section class="catalog-section" id="catalog-section" aria-labelledby="catalog-section-title">
+                        <div class="section-header">
+                            <h2 id="catalog-section-title" tabindex="-1">YouTube Music</h2>
+                            <span class="section-meta" id="catalog-count-badge">0 tracks</span>
+                        </div>
+                        <div class="spotify-playlist" id="track-grid"></div>
+                    </section>
+
                     <!-- Item 13: shown on Home only while no local files are imported -->
                     <section class="home-add-music-card" id="home-add-music-card" aria-labelledby="home-add-music-title" hidden>
                         <div class="home-add-music-icon" aria-hidden="true">
@@ -405,15 +422,6 @@
                             <div class="shelf-track-grid rediscover-grid" id="rediscover-grid" role="list" aria-label="Rediscover and Forgotten Favorites Tracks"></div>
                         </section>
                     </div>
-
-                    <!-- Primary Catalog Section -->
-                    <section class="catalog-section" id="catalog-section" aria-labelledby="catalog-section-title">
-                        <div class="section-header">
-                            <h2 id="catalog-section-title" tabindex="-1">Spotify Playlists</h2>
-                            <span class="section-meta" id="catalog-count-badge">0 tracks</span>
-                        </div>
-                        <div class="spotify-playlist" id="track-grid"></div>
-                    </section>
 
                     <!-- Containers for Detail View (Item 8) and Omni-Search View (Item 9) -->
                     <section id="detail-view" class="detail-view" hidden aria-label="Artist or Album Detail" aria-labelledby="detail-heading">
