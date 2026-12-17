@@ -4426,7 +4426,8 @@ function renderSearchView(resultsInput) {
     // Empty state fallback
     renderYouTubeSearch();
     if (emptyStateEl) {
-        emptyStateEl.hidden = results.hasExactMatches || ytSearchHasContent();
+        const ytVisibleForCategory = ["all", "songs"].includes(activeSearchCategory);
+        emptyStateEl.hidden = results.hasExactMatches || (ytVisibleForCategory && ytSearchHasContent());
         if (!results.hasExactMatches && emptyTitleEl) {
             emptyTitleEl.textContent = `No exact catalog match for "${results.query}"`;
         }
@@ -4449,6 +4450,8 @@ function openSearchView(queryInput, options = {}) {
     }
     if (options.category) {
         activeSearchCategory = normalizeSearchCategory(options.category);
+    } else if (activeView !== "search") {
+        activeSearchCategory = "all";
     }
 
     const searchInput = document.getElementById("search-input");
@@ -4514,6 +4517,7 @@ function openSearchView(queryInput, options = {}) {
 function closeSearchView(options = {}) {
     if (options.clearQuery !== false) {
         activeSearchQuery = "";
+        activeSearchCategory = "all";
         const searchInput = document.getElementById("search-input");
         const searchClearBtn = document.getElementById("search-clear-btn");
         if (searchInput) searchInput.value = "";
@@ -10441,10 +10445,11 @@ function renderYouTubeSearch() {
     const list = document.getElementById("search-yt-list");
     const status = document.getElementById("search-yt-status");
     if (!section || !list) return;
-    const visible = activeView === "search" && Boolean(activeSearchQuery) && ["all", "songs"].includes(activeSearchCategory) && ytSearch.status !== "idle";
+    const ytVisibleForCategory = ["all", "songs"].includes(activeSearchCategory);
+    const visible = activeView === "search" && Boolean(activeSearchQuery) && ytVisibleForCategory && ytSearch.status !== "idle";
     section.hidden = !visible;
     const empty = document.getElementById("search-empty-state");
-    if (empty && activeView === "search") empty.hidden = Boolean(activeSearchResults && activeSearchResults.hasExactMatches) || ytSearchHasContent();
+    if (empty && activeView === "search") empty.hidden = Boolean(activeSearchResults && activeSearchResults.hasExactMatches) || (ytVisibleForCategory && ytSearchHasContent());
     const box = document.getElementById("yt-audio-only");
     if (box) box.checked = isYouTubeAudioOnly();
     if (!visible) return;
