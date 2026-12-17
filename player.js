@@ -764,6 +764,7 @@
         // A track linked to a picked folder has no audioUrl until it is played. `options.resolveTrackUrl(track, ctx)`
         // returns (a promise of) a blob: URL or null; the action then runs with the URL filled in.
         const pendingResolves = new Map();
+        let playRequestSeq = 0;
 
         function needsResolvedUrl(track) {
             return Boolean(track && !track.audioUrl && typeof options.resolveTrackUrl === "function");
@@ -1234,11 +1235,19 @@
          */
         function loadAndPlayTrack(track, playOptions = {}) {
             if (!track) return null;
+            const requestSeq = playOptions._requestSeq || ++playRequestSeq;
             if (needsResolvedUrl(track)) {
-                resolveTrackUrlThen(track, () => loadAndPlayTrack(track, playOptions), {
-                    reason: playOptions.reason || "play",
-                    userInitiated: playOptions.userInitiated !== false,
-                });
+                resolveTrackUrlThen(
+                    track,
+                    () => {
+                        if (requestSeq !== playRequestSeq) return null;
+                        return loadAndPlayTrack(track, { ...playOptions, _requestSeq: requestSeq });
+                    },
+                    {
+                        reason: playOptions.reason || "play",
+                        userInitiated: playOptions.userInitiated !== false,
+                    }
+                );
                 return track;
             }
 

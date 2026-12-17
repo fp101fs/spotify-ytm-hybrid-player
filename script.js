@@ -8752,19 +8752,26 @@ async function resolveTrackAudioUrl(track, options = {}) {
     if (track.audioUrl) return track.audioUrl;
     const YT = getYouTubeModule();
     if (YT && YT.isYouTubeTrack(track) && YT.hasPlaybackExtension()) {
+        if (!options.request && ytFailedTrackIds.has(track.id)) {
+            return null;
+        }
         const result = await YT.resolveViaExtension(track.youtubeId);
         const catalogTrack = songs.find((t) => t.id === track.id);
         if (result.url) {
+            ytFailedTrackIds.delete(track.id);
             track.audioUrl = result.url;
             if (catalogTrack && catalogTrack !== track) catalogTrack.audioUrl = result.url;
             return result.url;
         }
-        if (ytApiState.status !== "missing" && typeof YT.streamUrl === "function") {
+        const errText = String(result.error || "");
+        const extUnreachable = /could not establish connection|receiving end does not exist|no reply from the extension|didn't answer in time|isn't set up yet|needs a one-time update|isn't working/i.test(errText);
+        if (extUnreachable && ytApiState.status !== "missing" && typeof YT.streamUrl === "function") {
             const fallbackUrl = YT.streamUrl(track.youtubeId, "audio");
             track.audioUrl = fallbackUrl;
             if (catalogTrack && catalogTrack !== track) catalogTrack.audioUrl = fallbackUrl;
             return fallbackUrl;
         }
+        ytFailedTrackIds.add(track.id);
         track.unavailableReason = result.error;
         return null;
     }
