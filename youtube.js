@@ -109,7 +109,7 @@
         return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : fallback;
     }
 
-    const EXTENSION_ZIP_URL = "https://github.com/fp101fs/yt-dlp-chrome-extension/archive/refs/heads/main.zip";
+    const EXTENSION_ZIP_URL = "yt-dlp-chrome-extension.zip";
 
     /** True when the yt-dlp Chrome extension (github.com/fp101fs/yt-dlp-chrome-extension) is installed on this page. */
     function hasPlaybackExtension() {

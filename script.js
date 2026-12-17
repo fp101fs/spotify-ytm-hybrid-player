@@ -6462,11 +6462,11 @@ function syncExtensionNavButton() {
 
 function triggerExtensionDownload() {
     const YT = getYouTubeModule();
-    const url = (YT && YT.EXTENSION_ZIP_URL) || "https://github.com/fp101fs/yt-dlp-chrome-extension/archive/refs/heads/main.zip";
+    const url = (YT && YT.EXTENSION_ZIP_URL) || "yt-dlp-chrome-extension.zip";
     if (typeof document === "undefined" || typeof document.createElement !== "function") return;
     const a = document.createElement("a");
     a.href = url;
-    a.download = "yt-dlp-chrome-extension-main.zip";
+    a.download = "yt-dlp-chrome-extension.zip";
     a.rel = "noopener noreferrer";
     a.style.display = "none";
     if (document.body && typeof document.body.appendChild === "function") {
