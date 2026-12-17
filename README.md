@@ -18,6 +18,89 @@ https://github.com/user-attachments/assets/5d6b5715-bded-4702-95fe-a259cfd60407
   <img src="docs/screenshot.png" alt="SpotTube Android app: Home with Supermix and the playing track" width="300">
 </p>
 
+## This project has 3 flavors (so far)
+
+All 3 flavors share the same Spotify + YouTube Music hybrid UI. Pick whichever fits your device:
+
+| Flavor | Best for | Where `/api/yt` audio runs | Requirements |
+| --- | --- | --- | --- |
+| **1. Vercel-hosted web app** | Fastest desktop setup (no local Node server) | Your computer via the bundled `yt-dlp` Chrome/Brave extension (`v1.4.0`) | Chromium browser (Chrome, Brave, Edge, Chromium) + Python 3 on macOS or Linux |
+| **2. Local web server** | Full local control, auto-downloads to disk, one-click Settings updates | Local Node dev server (`http://127.0.0.1:5500`) | Node `>= 22.22.2` (+ optional `ffmpeg`) |
+| **3. Android app** | Phone playback (no desktop server needed) | On-device `nodejs-mobile` (`127.0.0.1:8787`) | Android device (`arm64-v8a` / `x86_64`); JDK 21 + Android SDK 36 to build from source |
+
+---
+
+### Flavor 1: Vercel-hosted web app (`v1.2.0`) + browser extension (`v1.4.0`)
+
+Because YouTube blocks Vercel's datacenter IPs, the hosted site pairs with the bundled `yt-dlp` Chrome/Brave extension so audio streams straight from YouTube on your own connection.
+
+**Install steps (macOS & Linux):**
+1. Open **[slopifi.vercel.app](https://slopifi.vercel.app/)** (or deploy your own copy with the Vercel button above).
+2. Click **Install Extension** in the left menu — this downloads `yt-dlp-chrome-extension.zip` and opens a step-by-step modal.
+3. Unzip `yt-dlp-chrome-extension.zip`, open `chrome://extensions` (or `brave://extensions`), enable **Developer mode**, click **Load unpacked**, and select the unzipped `yt-dlp-chrome-extension` folder.
+4. In the extension's setup tab, click **Copy setup command**, paste it into Terminal, and press Enter (installs the native helper, `yt-dlp`, and `ffmpeg`).
+5. *(Flatpak Linux browsers only, e.g. Flatpak Brave)* Quit and reopen the browser once so Flatpak applies the sandbox override.
+6. Reload `https://slopifi.vercel.app/` — the left menu button shows **Extension Installed** with a green checkmark.
+
+**Prompt to give an AI agent to install Flavor 1:**
+```text
+Set up this machine to play YouTube Music on https://slopifi.vercel.app/ using the bundled yt-dlp Chrome/Brave extension:
+1. Download https://slopifi.vercel.app/yt-dlp-chrome-extension.zip and unzip it into a permanent folder (e.g. ~/Documents/yt-dlp-chrome-extension).
+2. Ensure Python 3, the latest yt-dlp, and ffmpeg are installed (Homebrew on macOS; ~/.local/bin/yt-dlp + apt/dnf/pacman ffmpeg on Linux).
+3. Install and register the native messaging helper by running yt_dlp_host.py --register ccdkjpeohhnlgnepjgkoppogpnjpikfa (including Flatpak overrides if Chrome/Brave is a Flatpak).
+4. Tell me to load the unzipped folder as an unpacked extension in chrome://extensions (or brave://extensions), restart the browser if it's a Flatpak, and reload https://slopifi.vercel.app/ to verify playback.
+```
+
+---
+
+### Flavor 2: Local-installed web server (`v1.2.0`)
+
+Runs the web app and `/api/yt` directly on your machine at `http://127.0.0.1:5500`, with automatic background downloads to `downloads/` and one-click updates in **Settings → Updates**.
+
+**Install steps (macOS, Linux, or WSL):**
+1. Make sure **Node.js `>= 22.22.2`** is installed (`node -v`).
+2. Clone the repo and install dependencies:
+   ```bash
+   git clone https://github.com/fp101fs/spotify-ytm-hybrid-player.git
+   cd spotify-ytm-hybrid-player
+   npm install
+   npm run build
+   npm start
+   ```
+3. Open **http://127.0.0.1:5500** in your browser.
+4. *(Optional)* Install `ffmpeg` so auto-downloaded `.m4a` tracks are tagged with artist/title metadata.
+
+**Prompt to give an AI agent to install Flavor 2:**
+```text
+Install and run the local web server flavor of https://github.com/fp101fs/spotify-ytm-hybrid-player:
+1. Verify Node.js >= 22.22.2 is installed (upgrade or report if not).
+2. Clone https://github.com/fp101fs/spotify-ytm-hybrid-player.git (or pull latest if already cloned), run `npm install`, `npm run build`, and `npm test` to verify everything passes.
+3. Start the dev server with `npm start` (serves http://127.0.0.1:5500 with /api/yt) and verify GET http://127.0.0.1:5500/api/yt/status returns {"ok":true,...}.
+4. Open http://127.0.0.1:5500 in my browser.
+```
+
+---
+
+### Flavor 3: Android app (`v1.1.2` debug APK)
+
+Wraps the same frontend and an on-device Node backend (`nodejs-mobile` on `127.0.0.1:8787`) in a Capacitor Android APK.
+
+**Install steps (prebuilt APK):**
+1. Download `spotify-ytm-v1.1.2-debug.apk` from the [v1.1.2 GitHub release](https://github.com/fp101fs/spotify-ytm-hybrid-player/releases/tag/v1.1.2) on your Android phone (`arm64-v8a` or `x86_64`).
+2. Open the downloaded `.apk` and allow installing from your browser/files app if prompted.
+
+**Build from source** (needs JDK 21 + Android SDK platform/build-tools 36): see [Android app (v1.1.2)](#android-app-v112) below.
+
+**Prompt to give an AI agent to install Flavor 3:**
+```text
+Build and install the Android app flavor of https://github.com/fp101fs/spotify-ytm-hybrid-player:
+1. Clone or pull https://github.com/fp101fs/spotify-ytm-hybrid-player.git and check that JDK 21, Android SDK 36, and `adb` are available.
+2. In `mobile/`, run `npm install`, `./scripts/sync-frontend.sh`, `./scripts/sync-backend.sh`, `npx cap sync android`, and `cd android && ./gradlew assembleDebug`.
+3. If an Android device is connected via `adb devices`, install `mobile/android/app/build/outputs/apk/debug/app-debug.apk` with `adb install -r`; otherwise give me the built APK path.
+```
+
+---
+
 ## Features
 
 - **3-pane shell**: library sidebar, main view with search, Back/Forward history and mood chips, and a collapsible Up Next / Radio Mix / Track Info drawer.
