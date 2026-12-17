@@ -60,8 +60,8 @@ https://github.com/user-attachments/assets/5d6b5715-bded-4702-95fe-a259cfd60407
 
 YouTube blocks the Vercel server, so on the deployed site YouTube audio can come from yt-dlp on your own Mac instead:
 
-1. Install the [yt-dlp Chrome extension](https://github.com/fp101fs/yt-dlp-chrome-extension) (Load unpacked) and finish its one-time setup tab.
-2. Reload the site and press play. The extension asks yt-dlp for the audio stream, which plays straight from YouTube on your own IP. Crossfade, mixes and the visualizer keep working.
+1. Click **Install Extension** in the left menu (it downloads the [yt-dlp Chrome extension](https://github.com/fp101fs/yt-dlp-chrome-extension) ZIP and opens a step-by-step install modal) and finish its one-time setup tab.
+2. Reload the site — the left menu button turns into **Extension Installed** with a green checkmark (clicking it opens the extension popup). Press play and the extension asks yt-dlp for the audio stream, which plays straight from YouTube on your own IP. Crossfade, mixes and the visualizer keep working.
 
 It runs on `slopifi.vercel.app`, `localhost` and `127.0.0.1`. If the extension itself is unreachable, playback falls back to `/api/yt/stream` when the server is available; unavailable or age-restricted videos report YouTube's error directly and are skipped on background preloads. Rapid track switching cancels stale async resolutions so the latest pick always wins. Search, radio and the **Video** view still use `/api/yt`.
 

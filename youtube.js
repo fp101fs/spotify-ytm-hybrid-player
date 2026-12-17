@@ -109,10 +109,37 @@
         return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : fallback;
     }
 
+    const EXTENSION_ZIP_URL = "https://github.com/fp101fs/yt-dlp-chrome-extension/archive/refs/heads/main.zip";
+
     /** True when the yt-dlp Chrome extension (github.com/fp101fs/yt-dlp-chrome-extension) is installed on this page. */
     function hasPlaybackExtension() {
         return typeof document !== "undefined" && Boolean(document.documentElement) &&
             document.documentElement.dataset.spottubeExt === "1";
+    }
+
+    /** Asks the installed extension to open its popup window. */
+    function openExtensionPopup(timeoutMs = 3000) {
+        return new Promise((resolve) => {
+            if (typeof window === "undefined") {
+                resolve({ ok: false });
+                return;
+            }
+            const reqId = `popup-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            const done = (result) => {
+                window.removeEventListener("message", onMessage);
+                clearTimeout(timer);
+                resolve(result);
+            };
+            const onMessage = (event) => {
+                const msg = event.data;
+                if (event.source === window && msg && msg.type === "spottube-ext:popup-opened" && msg.reqId === reqId) {
+                    done({ ok: Boolean(msg.ok), error: msg.error || "" });
+                }
+            };
+            const timer = setTimeout(() => done({ ok: false, error: "timeout" }), timeoutMs);
+            window.addEventListener("message", onMessage);
+            window.postMessage({ type: "spottube-ext:open-popup", reqId }, location.origin);
+        });
     }
 
     /** Asks the extension for a direct audio stream URL → Promise<{ url } | { error }>. */
@@ -262,7 +289,9 @@
         buildYouTubeTrack,
         isYouTubeTrack,
         streamUrl,
+        EXTENSION_ZIP_URL,
         hasPlaybackExtension,
+        openExtensionPopup,
         resolveViaExtension,
         thumbnailUrl,
         describeYtError,

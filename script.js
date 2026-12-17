@@ -6436,8 +6436,106 @@ function trackNavbarHeight() {
     apply();
 }
 
+let extensionDialogReturnFocus = null;
+
+function syncExtensionNavButton() {
+    const btn = document.getElementById("extension-nav-btn");
+    if (!btn) return false;
+    const YT = getYouTubeModule();
+    const installed = Boolean(YT && typeof YT.hasPlaybackExtension === "function" && YT.hasPlaybackExtension());
+    if (btn.classList) btn.classList.toggle("is-installed", installed);
+    const label = document.getElementById("extension-nav-label");
+    if (label) label.textContent = installed ? "Extension Installed" : "Install Extension";
+    const installIcon = btn.querySelector ? btn.querySelector(".extension-icon-install") : null;
+    const checkIcon = btn.querySelector ? btn.querySelector(".extension-icon-check") : null;
+    if (installIcon) installIcon.hidden = installed;
+    if (checkIcon) checkIcon.hidden = !installed;
+    btn.setAttribute(
+        "aria-label",
+        installed ? "Extension installed. Click to open extension popup" : "Install browser extension"
+    );
+    btn.title = installed
+        ? "Playback extension installed — click to open popup"
+        : "Download and install the playback Chrome extension";
+    return installed;
+}
+
+function triggerExtensionDownload() {
+    const YT = getYouTubeModule();
+    const url = (YT && YT.EXTENSION_ZIP_URL) || "https://github.com/fp101fs/yt-dlp-chrome-extension/archive/refs/heads/main.zip";
+    if (typeof document === "undefined" || typeof document.createElement !== "function") return;
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "yt-dlp-chrome-extension-main.zip";
+    a.rel = "noopener noreferrer";
+    a.style.display = "none";
+    if (document.body && typeof document.body.appendChild === "function") {
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+}
+
+function openExtensionInstallDialog(options = {}) {
+    const dialog = document.getElementById("extension-install-dialog");
+    if (!dialog) return;
+    extensionDialogReturnFocus = options.returnFocus || (typeof document !== "undefined" ? document.activeElement : null) || null;
+    setDialogOpen(dialog, true);
+}
+
+function closeExtensionInstallDialog() {
+    setDialogOpen(document.getElementById("extension-install-dialog"), false);
+    const back = extensionDialogReturnFocus;
+    extensionDialogReturnFocus = null;
+    if (back && typeof back.focus === "function" && document.contains && document.contains(back)) back.focus();
+}
+
+function initExtensionNavControls() {
+    const btn = document.getElementById("extension-nav-btn");
+    const dialog = document.getElementById("extension-install-dialog");
+    syncExtensionNavButton();
+
+    if (btn) {
+        btn.addEventListener("click", async () => {
+            const installed = syncExtensionNavButton();
+            const YT = getYouTubeModule();
+            if (installed && YT && typeof YT.openExtensionPopup === "function") {
+                const res = await YT.openExtensionPopup();
+                if (!res || !res.ok) {
+                    showLibraryToast("Extension is installed — click its icon in your browser toolbar if the popup didn't open.");
+                }
+                return;
+            }
+            triggerExtensionDownload();
+            openExtensionInstallDialog({ returnFocus: btn });
+        });
+    }
+
+    if (dialog) {
+        const closeBtn = document.getElementById("extension-install-close-btn");
+        const doneBtn = document.getElementById("extension-install-done-btn");
+        if (closeBtn) closeBtn.addEventListener("click", closeExtensionInstallDialog);
+        if (doneBtn) doneBtn.addEventListener("click", closeExtensionInstallDialog);
+        dialog.addEventListener("click", (e) => {
+            if (e.target === dialog) closeExtensionInstallDialog();
+        });
+        dialog.addEventListener("cancel", (e) => {
+            e.preventDefault();
+            closeExtensionInstallDialog();
+        });
+    }
+
+    if (typeof MutationObserver === "function" && typeof document !== "undefined" && document.documentElement) {
+        new MutationObserver(() => syncExtensionNavButton()).observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ["data-spottube-ext"],
+        });
+    }
+}
+
 function initShellControls() {
     trackNavbarHeight();
+    initExtensionNavControls();
 
     // 1. Mood & Activity Filter Chips
     document.querySelectorAll("#mood-chips-bar .mood-chip").forEach((chip) => {

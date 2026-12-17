@@ -4132,6 +4132,74 @@ hr {
     background-color: rgba(255, 255, 255, 0.06);
 }
 
+.extension-nav {
+    margin-block-start: 6px;
+}
+
+.extension-nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    inline-size: 100%;
+    min-block-size: 40px;
+    padding: 8px 14px;
+    border: 1px solid rgba(30, 215, 96, 0.55);
+    border-radius: var(--radius-pill);
+    background: rgba(30, 215, 96, 0.12);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.extension-nav-btn svg {
+    inline-size: 18px;
+    block-size: 18px;
+    flex-shrink: 0;
+    color: var(--accent-spotify);
+}
+
+.extension-nav-btn svg[hidden] {
+    display: none;
+}
+
+.extension-nav-btn:hover {
+    border-color: var(--accent-spotify);
+    background-color: rgba(30, 215, 96, 0.22);
+}
+
+.extension-nav-btn.is-installed {
+    border-color: var(--border-highlight);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.extension-nav-btn.is-installed:hover {
+    border-color: var(--accent-spotify);
+    background-color: rgba(30, 215, 96, 0.1);
+}
+
+.extension-nav-btn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.extension-install-dialog code {
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.09);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85em;
+}
+
+.extension-download-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
 .add-music-btn:focus-visible,
 .add-music-item:focus-visible,
 .mobile-add-music-btn:focus-visible,
