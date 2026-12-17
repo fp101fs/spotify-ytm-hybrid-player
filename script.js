@@ -8863,13 +8863,14 @@ async function resolveTrackAudioUrl(track, options = {}) {
         }
         const errText = String(result.error || "");
         const extUnreachable = /could not establish connection|receiving end does not exist|no reply from the extension|didn't answer in time|isn't set up yet|needs a one-time update|isn't working/i.test(errText);
-        if (extUnreachable && ytApiState.status !== "missing" && typeof YT.streamUrl === "function") {
+        const isLocalHost = typeof location !== "undefined" && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || "");
+        if (isLocalHost && extUnreachable && ytApiState.status !== "missing" && typeof YT.streamUrl === "function") {
             const fallbackUrl = YT.streamUrl(track.youtubeId, "audio");
             track.audioUrl = fallbackUrl;
             if (catalogTrack && catalogTrack !== track) catalogTrack.audioUrl = fallbackUrl;
             return fallbackUrl;
         }
-        ytFailedTrackIds.add(track.id);
+        if (!extUnreachable) ytFailedTrackIds.add(track.id);
         track.unavailableReason = result.error;
         return null;
     }
