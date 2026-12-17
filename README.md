@@ -60,7 +60,7 @@ https://github.com/user-attachments/assets/5d6b5715-bded-4702-95fe-a259cfd60407
 
 YouTube blocks the Vercel server, so on the deployed site YouTube audio can come from yt-dlp on your own computer (macOS or Linux) instead:
 
-1. Click **Install Extension** in the left menu (it downloads the bundled `yt-dlp-chrome-extension.zip` directly from the site and opens a step-by-step install modal) and finish its one-time setup tab (works on both macOS and Linux).
+1. Click **Install Extension** in the left menu (it downloads the bundled `yt-dlp-chrome-extension.zip` directly from the site and opens a step-by-step install modal) and finish its one-time setup tab (works on both macOS and Linux; Flatpak Linux browsers need a quick quit & reopen once after setup).
 2. Reload the site — the left menu button turns into **Extension Installed** with a green checkmark (clicking it opens the extension popup). Press play and the extension asks yt-dlp for the audio stream, which plays straight from YouTube on your own IP. Crossfade, mixes and the visualizer keep working.
 
 It runs on `slopifi.vercel.app`, `localhost` and `127.0.0.1`. If the extension itself is unreachable, playback falls back to `/api/yt/stream` when the server is available; unavailable or age-restricted videos report YouTube's error directly and are skipped on background preloads. Rapid track switching cancels stale async resolutions so the latest pick always wins. Search, radio and the **Video** view still use `/api/yt`.
@@ -155,7 +155,16 @@ npm run test:yt        # optional live check against YouTube
 | `scripts/dev-server.js` | local server for the app and `/api`; restarts itself after an update |
 | `app-update.js`, `scripts/updater.js` | one-click updates: Settings button (browser), git pull + npm install (server) |
 | `scripts/build-catalog.js` | builds `tracks.json` |
+| `yt-dlp-chrome-extension.zip` | bundled Chrome/Brave playback extension (`v1.4.0`, macOS + Linux) served directly from the site |
 | `mobile/` | Capacitor + nodejs-mobile Android project (debug APK); `mobile/scripts/` copies the front-end and backend in |
+
+## Web app changelog
+
+- **v1.2.0:**
+  - Search results now render directly below the search bar (hiding mood chips, visualizer stage, search hero banner, and Home shelves while searching) and reset the category tab on new searches.
+  - Home sections are now pills right below the top bar (**YouTube Music**, **Mixes**, **Jump Back In**, **On Repeat**) with **YouTube Music** first.
+  - Added a left-nav **Install Extension** / **Extension Installed** (green checkmark) button with a bundled `yt-dlp-chrome-extension.zip` (`v1.4.0`, macOS + Linux + Flatpak) download, step-by-step install modal, and one-click popup open when installed.
+  - Fixed async track-switch races in `player.js`, stopped background preload retry loops on unavailable YouTube videos, and scoped `/api/yt/stream` fallback to localhost so Vercel surfaces real extension errors.
 
 ## Credits
 
